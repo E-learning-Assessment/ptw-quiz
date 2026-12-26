@@ -111,7 +111,7 @@ save:'Download certificate (PDF)',saved:'Your PDF has been sent to your download
 send:'Send the certificate to your supervisor or HSE team if they ask for proof.',
 missP:'Questions to remember',missF:'Watch these parts again',ans:'Correct answer',ch:n=>`Video chapter ${n}`,again:'Try again',newp:'Start for another person',newp2:'Tap again to clear this result',
 chs:['','Know the Hazards',"The D'Rules",'Permits and Certificates','The PTW Process','Roles and Responsibilities'],
-c1:'E-Certificate',c2:'This certifies that',c3:'Identification no.',c4:'has completed and passed the',c5:'Permit to Work (PTW) Training Assessment',c6:'Score',c7:'Date',c8:'Certificate no.',c9:'Issued automatically by the online assessment.',c10:'This is not an authorisation to approve permits or test for gas.',loc:'en-GB',alt:n=>`E-certificate for ${n}`},
+c0:'HSE Awareness Training',c1:'E-Certificate',c2:'This certifies that',c3:'Identification no.',c4:'has completed and passed the',c5:'Permit to Work (PTW) Training Assessment',c6:'Score',c7:'Date',c8:'Certificate no.',c9:'Issued automatically by the online assessment.',c10:'This is not an authorisation to approve permits or test for gas.',loc:'en-GB',alt:n=>`E-certificate for ${n}`},
 ms:{
 title:'Penilaian Permit to Work',intro:'Tonton video latihan hingga tamat, kemudian jawab 20 soalan berdasarkan situasi kerja sebenar. Dapatkan 80% atau lebih untuk memuat turun e-sijil anda dalam bentuk PDF.',
 your:'Maklumat anda',name:'Nama penuh',nameH:'Seperti yang akan dipaparkan pada sijil',id:'Nombor pengenalan',idH:'ID staf, nombor IC atau pasport',
@@ -124,7 +124,7 @@ save:'Muat turun sijil (PDF)',saved:'PDF telah dihantar ke folder muat turun and
 send:'Hantar sijil kepada penyelia atau pasukan HSE anda jika bukti diperlukan.',
 missP:'Soalan untuk diingati',missF:'Tonton semula bahagian ini',ans:'Jawapan betul',ch:n=>`Bab ${n} dalam video`,again:'Cuba lagi',newp:'Mula untuk peserta lain',newp2:'Tekan sekali lagi untuk padam keputusan ini',
 chs:['','Know the Hazards',"The D'Rules",'Permits and Certificates','The PTW Process','Roles and Responsibilities'],
-c1:'E-Sijil',c2:'Dengan ini disahkan bahawa',c3:'No. pengenalan',c4:'telah menamatkan dan lulus',c5:'Penilaian Latihan Permit to Work (PTW)',c6:'Markah',c7:'Tarikh',c8:'No. sijil',c9:'Dikeluarkan secara automatik oleh penilaian dalam talian.',c10:'Sijil ini bukan kebenaran untuk meluluskan permit atau membuat ujian gas.',loc:'ms-MY',alt:n=>`E-sijil untuk ${n}`}};
+c0:'Latihan Kesedaran HSE',c1:'E-Sijil',c2:'Dengan ini disahkan bahawa',c3:'No. pengenalan',c4:'telah menamatkan dan lulus',c5:'Penilaian Latihan Permit to Work (PTW)',c6:'Markah',c7:'Tarikh',c8:'No. sijil',c9:'Dikeluarkan secara automatik oleh penilaian dalam talian.',c10:'Sijil ini bukan kebenaran untuk meluluskan permit atau membuat ujian gas.',loc:'ms-MY',alt:n=>`E-sijil untuk ${n}`}};
 const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const blank=lang=>({v:2,lang,name:'',id:'',scr:'start',set:[],ans:[],i:0,cert:null});
@@ -200,21 +200,21 @@ async function makeCert(L){
  const [logo,...ic]=await Promise.all([LOGO,...ICONS].map(pic));if(me!==run||!$('cert'))return;
  const F=(w,z)=>x.font=`${w} ${z}px Archivo, Arial, sans-serif`;
  const line=(txt,y,w,z,col,max=W-160)=>{do F(w,z);while(x.measureText(txt).width>max&&(z-=2)>20);x.fillStyle=col;x.fillText(txt,W/2,y)};
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#00928f';x.fillRect(0,0,W,560);
- x.textAlign='center';if(logo)x.drawImage(logo,0,6,600,264,W/2-250,60,500,220);
- line(L.c1,450,800,120,'#fff');x.fillStyle='#f9a826';x.fillRect(0,560,W,18);
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#14304f';x.fillRect(0,0,W,560);
+ x.textAlign='center';x.fillStyle='#fff';x.fillRect(W/2-222,48,444,204);if(logo)x.drawImage(logo,0,6,600,264,W/2-210,60,420,180);
+ line(L.c0,368,800,82,'#fff');line(L.c1,488,800,92,'#f9a826');x.fillStyle='#f9a826';x.fillRect(0,560,W,18);
  line(L.c2,690,500,36,'#4a6362');
  // long names wrap to two lines
  F(800,76);let rows=[s.name];if(x.measureText(s.name).width>W-160){const w=s.name.split(' ');let best=1,bd=1e9;for(let k=1;k<w.length;k++){const d=Math.max(x.measureText(w.slice(0,k).join(' ')).width,x.measureText(w.slice(k).join(' ')).width);if(d<bd){bd=d;best=k}}if(w.length>1)rows=[w.slice(0,best).join(' '),w.slice(best).join(' ')]}
  rows.length===1?line(rows[0],806,800,76,'#122b2b'):rows.forEach((r,k)=>line(r,776+k*74,800,64,'#122b2b'));
  line(`${L.c3}: ${s.id}`,920,500,36,'#122b2b');
- line(L.c4,1025,500,36,'#4a6362');line(L.c5,1095,700,54,'#007a77');
+ line(L.c4,1025,500,36,'#4a6362');line(L.c5,1095,700,54,'#14304f');
  const day=new Date(s.cert.d).toLocaleDateString(L.loc,{day:'numeric',month:'long',year:'numeric'});
  [[L.c6,pct()+'%'],[L.c7,day],[L.c8,s.cert.no]].forEach(([a,b],k)=>{const X=[190,540,960][k];F(500,28);x.fillStyle='#4a6362';x.fillText(a,X,1205);let z=38;do F(700,z);while(x.measureText(b).width>[200,330,390][k]&&(z-=1)>18);x.fillStyle='#122b2b';x.fillText(b,X,1255)});
- x.fillStyle='#00928f';x.fillRect(0,1330,W,H-1330);
+ x.fillStyle='#14304f';x.fillRect(0,1330,W,H-1330);
  ic.forEach((im,k)=>{if(!im)return;const r=50,cx=W/2+(k-4.5)*112,cy=1435;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(im,cx-r,cy-r,2*r,2*r);x.restore()});
  line(L.c9,1580,500,30,'#fff');line(L.c10,1630,500,30,'#fff');
- const jpg=c.toDataURL('image/jpeg',.92);blob=pdf(jpg,c.width,c.height,L.c1+' '+s.cert.no);$('cert').src=jpg;showSave();
+ const jpg=c.toDataURL('image/jpeg',.92);blob=pdf(jpg,c.width,c.height,L.c0+' '+L.c1+' '+s.cert.no);$('cert').src=jpg;showSave();
 }
 $('logo').src=LOGO;
 for(const l of ['en','ms'])$(l).onclick=()=>{S.lang=l;draw()};
