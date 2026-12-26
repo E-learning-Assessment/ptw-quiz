@@ -107,7 +107,7 @@ how:'How it works',rules:['20 questions, each with four choices.','16 correct an
 priv:'Your name, identification number and answers stay on this device. This page does not send them to anyone, so keep your certificate when you finish.',
 q:(a,b)=>`Question ${a} of ${b}`,back:'Back',next:'Next',submit:'Submit answers',choose:'Choose an answer to continue.',
 pass:'You passed',fail:'Not passed yet',ok:(a,b)=>`${a} of ${b} correct. The pass mark is ${PASS}%.`,
-save:'Download certificate (PDF)',saved:'Your PDF has been sent to your downloads. If nothing appears, open this page in Chrome or Safari, or press and hold the certificate image to save it.',nosave:'The file was not saved. Try again, or take a screenshot.',hold:'To keep it, press and hold the certificate image and choose save, or take a screenshot.',
+save:'Save certificate (PDF)',share:'Send or save to an app',photo:'Save as a picture',saved:'Look in the Downloads folder on your phone or computer. If the certificate opens on screen instead, tap the three dots at the top right, then Download.',savedP:'Look in your Gallery or the Downloads folder.',shared:'Done.',nosave:'The file was not saved. Try again, or take a screenshot.',hold:'To keep it, press and hold the certificate image and choose save, or take a screenshot.',
 send:'Send the certificate to your supervisor or HSE team if they ask for proof.',
 missP:'Questions to remember',missF:'Watch these parts again',ans:'Correct answer',ch:n=>`Video chapter ${n}`,again:'Try again',newp:'Start for another person',newp2:'Tap again to clear this result',
 chs:['','Know the Hazards',"The D'Rules",'Permits and Certificates','The PTW Process','Roles and Responsibilities'],
@@ -120,7 +120,7 @@ how:'Cara penilaian',rules:['20 soalan, setiap satu dengan empat pilihan jawapan
 priv:'Nama, nombor pengenalan dan jawapan anda kekal pada peranti ini. Halaman ini tidak menghantarnya kepada sesiapa, jadi simpan sijil anda selepas selesai.',
 q:(a,b)=>`Soalan ${a} daripada ${b}`,back:'Kembali',next:'Seterusnya',submit:'Hantar jawapan',choose:'Pilih satu jawapan untuk teruskan.',
 pass:'Anda lulus',fail:'Belum lulus',ok:(a,b)=>`${a} daripada ${b} betul. Markah lulus ialah ${PASS}%.`,
-save:'Muat turun sijil (PDF)',saved:'PDF telah dihantar ke folder muat turun anda. Jika tiada, buka halaman ini dalam Chrome atau Safari, atau tekan lama pada imej sijil untuk menyimpannya.',nosave:'Fail tidak disimpan. Cuba lagi atau ambil tangkapan skrin.',hold:'Untuk menyimpannya, tekan lama pada imej sijil dan pilih simpan, atau ambil tangkapan skrin.',
+save:'Simpan sijil (PDF)',share:'Hantar atau simpan ke aplikasi',photo:'Simpan sebagai gambar',saved:'Lihat folder Downloads (Muat Turun) pada telefon atau komputer anda. Jika sijil terbuka di skrin, tekan tiga titik di atas sebelah kanan, kemudian Download.',savedP:'Lihat Galeri atau folder Downloads.',shared:'Selesai.',nosave:'Fail tidak disimpan. Cuba lagi atau ambil tangkapan skrin.',hold:'Untuk menyimpannya, tekan lama pada imej sijil dan pilih simpan, atau ambil tangkapan skrin.',
 send:'Hantar sijil kepada penyelia atau pasukan HSE anda jika bukti diperlukan.',
 missP:'Soalan untuk diingati',missF:'Tonton semula bahagian ini',ans:'Jawapan betul',ch:n=>`Bab ${n} dalam video`,again:'Cuba lagi',newp:'Mula untuk peserta lain',newp2:'Tekan sekali lagi untuk padam keputusan ini',
 chs:['','Know the Hazards',"The D'Rules",'Permits and Certificates','The PTW Process','Roles and Responsibilities'],
@@ -129,7 +129,7 @@ const $=i=>document.getElementById(i),app=$('app'),esc=s=>String(s).replace(/[&<
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const blank=lang=>({v:2,lang,name:'',id:'',scr:'start',set:[],ans:[],i:0,cert:null});
 const KEY='ptw-assessment-2';
-let S=blank('en'),dl=null,blob=null;
+let S=blank('en'),dl=null,blob=null,PLAIN=false;
 const keep=()=>{try{sessionStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const t=()=>T[S.lang],qt=k=>Q[k][S.lang==='en'?1:2];
 const right=()=>S.set.filter((s,i)=>S.ans[i]===0).length,pct=()=>Math.round(right()/Q.length*100);
@@ -170,15 +170,24 @@ function dResult(L){
  const chs=[...new Set(miss.map(q=>Q[q][0]))];
  const list=ok?miss.map(q=>`<div><p>${qt(q)[0]}</p><p><b>${L.ans}: ${qt(q)[1]}</b></p></div>`).join(''):chs.map(c=>`<div><p><b>${L.ch(c)}: ${L.chs[c]}</b></p></div>`).join('');
  app.innerHTML=`<div class="two"><section class="stack"><h1 tabindex="-1">${ok?L.pass:L.fail}</h1><div class="score">${pct()}%</div><p>${L.ok(right(),Q.length)}</p>
- ${ok?`<button class="go" id="save" hidden>${L.save}</button><p id="msg" class="note" role="status">${L.hold}</p><p>${L.send}</p>`:`<button class="go" id="again">${L.again}</button>`}
+ ${ok?`<button class="go" id="save" hidden>${L.save}</button><button id="share" hidden>${L.share}</button><button id="photo" hidden>${L.photo}</button><p id="msg" class="note" role="status">${L.hold}</p><p>${L.send}</p>`:`<button class="go" id="again">${L.again}</button>`}
  <button id="newp">${L.newp}</button></section>
  <section>${ok?`<img class="cert" id="cert" alt="${esc(L.alt(S.name))}">${list?`<h3 style="margin:28px 0 14px">${L.missP}</h3><div class="miss">${list}</div>`:''}`:`<div class="stack"><h2>${L.missF}</h2><div class="miss">${list}</div></div>`}</section></div>`;
  if($('again'))$('again').onclick=begin;
  $('newp').onclick=e=>{if(ok&&!e.target.dataset.s){e.target.dataset.s=1;e.target.textContent=L.newp2;return}S=blank(S.lang);blob=null;go()};
- if(ok){makeCert(L);$('save').onclick=save;showSave()}
+ if(ok){makeCert(L);$('save').onclick=save;$('share').onclick=share;$('photo').onclick=photo;showSave()}
 }
-function showSave(){const b=$('save');if(b&&dl&&blob){b.hidden=false;$('msg').textContent=''}}
-async function save(){const L=t();if(!blob)return;try{await dl(`PTW-e-certificate-${S.cert.no}.pdf`,blob);$('msg').textContent=L.saved}catch{$('msg').textContent=L.nosave}}
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let jpgBlob=null;
+const say=m=>{const e=$('msg');if(e)e.textContent=m};
+const pdfFile=()=>new File([blob],fname('pdf'),{type:'application/pdf'});
+const canSend=()=>{try{return !!(navigator.share&&navigator.canShare&&navigator.canShare({files:[pdfFile()]}))}catch{return false}};
+function showSave(){const b=$('save');if(!b||!blob)return;if(dl){b.hidden=false;$('photo').hidden=false;say('')}if(canSend())$('share').hidden=false}
+async function share(){const L=t();try{await navigator.share({files:[pdfFile()]});say(L.shared)}catch(e){if(e.name!=='AbortError')say(L.nosave)}}
+async function photo(){const L=t();try{await dl(fname('jpg'),jpgBlob);say(L.savedP)}catch{say(L.nosave)}}
+const fname=x=>`PTW-e-certificate-${S.cert.no}.${x}`;
+// a neutral file type makes the browser save the PDF rather than open it; iPhones save through the share sheet (Save to Files)
+async function save(){const L=t();if(!blob)return;if(IOS&&canSend())return share();try{await dl(fname('pdf'),PLAIN?new Blob([blob],{type:'application/octet-stream'}):blob);say(L.saved)}catch{say(L.nosave)}}
 const pic=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
 let run=0;
 // One A4 page holding the certificate picture, written directly as a PDF file, so no outside library is needed
@@ -214,7 +223,7 @@ async function makeCert(L){
  x.fillStyle='#14304f';x.fillRect(0,1330,W,H-1330);
  ic.forEach((im,k)=>{if(!im)return;const r=50,cx=W/2+(k-4.5)*112,cy=1435;x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(im,cx-r,cy-r,2*r,2*r);x.restore()});
  line(L.c9,1580,500,30,'#fff');line(L.c10,1630,500,30,'#fff');
- const jpg=c.toDataURL('image/jpeg',.92);blob=pdf(jpg,c.width,c.height,L.c0+' '+L.c1+' '+s.cert.no);$('cert').src=jpg;showSave();
+ const jpg=c.toDataURL('image/jpeg',.92);blob=pdf(jpg,c.width,c.height,L.c0+' '+L.c1+' '+s.cert.no);jpgBlob=new Blob([Uint8Array.from(atob(jpg.split(',')[1]),c=>c.charCodeAt(0))],{type:'image/jpeg'});$('cert').src=jpg;showSave();
 }
 $('logo').src=LOGO;
 for(const l of ['en','ms'])$(l).onclick=()=>{S.lang=l;draw()};
@@ -223,5 +232,5 @@ function boot(d){let o=d&&d.scr&&d.v===2?d:null;if(!o)try{o=JSON.parse(sessionSt
 window.claude?.hot?.snapshot?.(()=>S);
 if(window.claude?.hot?.ready)window.claude.hot.ready(boot);else boot(window.claude?.hot?.data);
 if(window.claude?.use)window.claude.use('downloads').then(d=>{if(d){dl=(filename,data)=>d.save({filename,data});showSave()}}).catch(()=>{});
-else if(window.top===window){dl=async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};showSave()}
+else if(window.top===window){PLAIN=true;dl=async(n,b)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)};showSave()}
 }</script></body></html>
